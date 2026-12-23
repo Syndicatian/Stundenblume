@@ -774,7 +774,7 @@ private fun StatsAndTileTipCard(
                 color = MaterialTheme.colorScheme.surfaceVariant
             ) {
                 Text(
-                    text = "Banking tip: Add the "Stundenblume" tile to your Quick Settings shade " +
+                    text = "Banking tip: Add the \"Stundenblume\" tile to your Quick Settings shade " +
                         "for one-tap pause before opening banking apps.",
                     style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.padding(12.dp)
