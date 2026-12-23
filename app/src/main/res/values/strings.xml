@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stundenblume</string>
+    <string name="accessibility_service_summary">Blocks YouTube Shorts, Instagram Reels, and browser short-form feeds (100% offline).</string>
+    <string name="accessibility_service_description">Stundenblume only inspects whitelisted apps to block short-form feeds and distraction loops. It has zero network permissions and never reads banking, messaging, or other apps.</string>
+    <string name="tile_label">Stundenblume</string>
+    <string name="tile_subtitle_active">Active • Tap to pause</string>
+    <string name="tile_subtitle_paused">Paused • Tap to enable</string>
+    <string name="toast_paused_for_banking">Stundenblume paused. Tap the tile again after banking to re-enable.</string>
+</resources>

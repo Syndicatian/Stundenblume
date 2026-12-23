@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+        HARDENED ZERO-NETWORK GUARANTEE:
+        INTERNET and ACCESS_NETWORK_STATE are deliberately omitted and stripped during
+        manifest merging so no library can ever introduce network access.
+    -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
+
+    <!-- Enables one-tap deep link to the Unrestricted Battery dialog on OEM devices -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher_flower"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_flower_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Stundenblume">
+
+        <!--
+            Target activity has NO LAUNCHER intent-filter because the two <activity-alias>
+            entries below control whether the launcher shows the Flower or Cigar icon.
+            exported="true" allows Android Accessibility Settings to open settingsActivity.
+        -->
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop" />
+
+        <!-- Active blocking icon (default): glowing Stundenblume lotus -->
+        <activity-alias
+            android:name=".ui.LauncherFlowerAlias"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_flower"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_flower_round"
+            android:targetActivity=".ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Idle / nothing-blocked icon: Cigar (placeholder vector ready for your PNG) -->
+        <activity-alias
+            android:name=".ui.LauncherCigarAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_cigar"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_cigar_round"
+            android:targetActivity=".ui.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!--
+            Scoped Accessibility Service:
+            Package whitelist & minimal event types are strictly enforced in
+            res/xml/accessibility_service_config.xml.
+        -->
+        <service
+            android:name=".service.TimesaverAccessibilityService"
+            android:exported="false"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!--
+            Quick Settings Pause Tile:
+            One-tap disableSelf() before opening banking or anti-cheat apps.
+        -->
+        <service
+            android:name=".service.QuickPauseTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_shield"
+            android:label="@string/tile_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.quicksettings.ACTIVE_TILE"
+                android:value="true" />
+        </service>
+
+    </application>
+</manifest>
