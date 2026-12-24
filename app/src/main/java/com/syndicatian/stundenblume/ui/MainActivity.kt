@@ -14,12 +14,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,24 +29,26 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryAlert
 import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -70,18 +69,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -89,6 +80,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.syndicatian.stundenblume.BuildConfig
+import com.syndicatian.stundenblume.R
 import com.syndicatian.stundenblume.data.BlockScheduleMode
 import com.syndicatian.stundenblume.data.SettingsRepository
 import com.syndicatian.stundenblume.data.StundenblumeSettings
@@ -98,12 +90,6 @@ import com.syndicatian.stundenblume.service.TimesaverAccessibilityService
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
-
-private enum class EmblemState {
-    BLOOMING,
-    CLOSING,
-    CIGAR
-}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -131,6 +117,7 @@ private fun StundenblumeApp(repo: SettingsRepository) {
         mutableStateOf(SystemStatusHelper.isBatteryUnrestricted(context))
     }
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var showHelpSheet by remember { mutableStateOf(false) }
 
     val secretTrigger = remember { HiddenTriggerDetector(requiredTaps = 7, windowMs = 3_000L) }
 
@@ -167,10 +154,10 @@ private fun StundenblumeApp(repo: SettingsRepository) {
     val closingThresholdMs = (settings.customTimerMinutes * 60_000L * 0.15f)
         .toLong()
         .coerceAtLeast(60_000L)
-    val emblemState = when {
-        nothingBlocked -> EmblemState.CIGAR
-        isTimedActive && remainingMs <= closingThresholdMs -> EmblemState.CLOSING
-        else -> EmblemState.BLOOMING
+    val targetMorphProgress = when {
+        nothingBlocked -> 1f
+        isTimedActive && remainingMs <= closingThresholdMs -> 0.5f
+        else -> 0f
     }
 
     LaunchedEffect(nothingBlocked) {
@@ -180,7 +167,7 @@ private fun StundenblumeApp(repo: SettingsRepository) {
     StundenblumeTheme(nothingBlocked = nothingBlocked) {
         StundenblumeScreen(
             settings = settings,
-            emblemState = emblemState,
+            targetMorphProgress = targetMorphProgress,
             isServiceActive = isServiceActive,
             isServiceConnected = serviceRunning,
             isBatteryUnrestricted = batteryUnrestricted,
@@ -193,23 +180,32 @@ private fun StundenblumeApp(repo: SettingsRepository) {
                     repo.setHiddenFeaturesUnlocked(nextUnlocked)
                     Toast.makeText(
                         context,
-                        if (nextUnlocked) "Hidden module unlocked" else "Hidden module concealed",
+                        context.getString(
+                            if (nextUnlocked) R.string.toast_hidden_unlocked else R.string.toast_hidden_concealed
+                        ),
                         Toast.LENGTH_SHORT
                     ).show()
                 }
             },
-            onOrbClick = {
+            onOpenHelp = { showHelpSheet = true },
+            onPrimaryHeroAction = {
                 when {
                     !isServiceActive -> SystemStatusHelper.openAccessibilitySettings(context)
+                    settings.isSoftPaused -> repo.setSoftPaused(false)
                     nothingBlocked && settings.scheduleMode == BlockScheduleMode.TIMED -> {
                         repo.setAlwaysOnSchedule()
                     }
-                    serviceRunning -> {
-                        TimesaverAccessibilityService.requestDisableSelf()
-                        accessibilityEnabled = false
+                    nothingBlocked -> {
+                        // All targets were off: re-enable Shorts & Reels together
+                        repo.setBlockYoutubeShorts(true)
+                        repo.setBlockInstagramReels(true)
                     }
-                    else -> SystemStatusHelper.openAccessibilitySettings(context)
+                    else -> repo.setSoftPaused(true)
                 }
+            },
+            onHardPause = {
+                TimesaverAccessibilityService.requestDisableSelf()
+                accessibilityEnabled = false
             },
             onOpenAccessibility = { SystemStatusHelper.openAccessibilitySettings(context) },
             onFixBattery = { SystemStatusHelper.openUnrestrictedBatterySettings(context) },
@@ -232,6 +228,10 @@ private fun StundenblumeApp(repo: SettingsRepository) {
             onCooldownChange = repo::setDebounceCooldownMs,
             onResetCount = repo::resetBlockedCount
         )
+
+        if (showHelpSheet) {
+            StundenblumeHelpSheet(onDismiss = { showHelpSheet = false })
+        }
     }
 }
 
@@ -285,7 +285,7 @@ private fun StundenblumeTheme(
 @Composable
 private fun StundenblumeScreen(
     settings: StundenblumeSettings,
-    emblemState: EmblemState,
+    targetMorphProgress: Float,
     isServiceActive: Boolean,
     isServiceConnected: Boolean,
     isBatteryUnrestricted: Boolean,
@@ -293,7 +293,9 @@ private fun StundenblumeScreen(
     isTimedActive: Boolean,
     remainingMs: Long,
     onTitleTap: () -> Unit,
-    onOrbClick: () -> Unit,
+    onOpenHelp: () -> Unit,
+    onPrimaryHeroAction: () -> Unit,
+    onHardPause: () -> Unit,
     onOpenAccessibility: () -> Unit,
     onFixBattery: () -> Unit,
     onSelectAlways: () -> Unit,
@@ -312,6 +314,12 @@ private fun StundenblumeScreen(
     var advancedExpanded by remember { mutableStateOf(false) }
     var customTimerExpanded by remember { mutableStateOf(false) }
 
+    val morphProgress by animateFloatAsState(
+        targetValue = targetMorphProgress,
+        animationSpec = tween(durationMillis = 550),
+        label = "momoMorph"
+    )
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background
     ) { innerPadding ->
@@ -321,66 +329,62 @@ private fun StundenblumeScreen(
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 14.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Top bar: Title (7-tap secret trigger) + subtle blocked counter pill
             TopBar(
                 totalBlocked = settings.totalBlockedCount,
-                onTitleTap = onTitleTap
+                onTitleTap = onTitleTap,
+                onOpenHelp = onOpenHelp
             )
 
-            // Central Momo Hero Orb
-            HeroOrbSection(
-                emblemState = emblemState,
+            HeroBannerCard(
+                morphProgress = morphProgress,
+                settings = settings,
                 isServiceActive = isServiceActive,
-                isServiceConnected = isServiceConnected,
                 nothingBlocked = nothingBlocked,
                 isTimedActive = isTimedActive,
                 remainingMs = remainingMs,
-                onOrbClick = onOrbClick,
+                onPrimaryAction = onPrimaryHeroAction,
                 onStopTimer = onStopTimer
             )
 
-            // Conditional Battery Warning (only shown when restricted)
             if (!isBatteryUnrestricted) {
                 BatteryWarningBanner(onFixBattery = onFixBattery)
             }
 
-            // Big, clean NoShorts-style target toggle cards
-            Column(
+            // Side-by-side Shorts & Reels tiles
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                TargetToggleCard(
-                    icon = Icons.Rounded.PlayArrow,
-                    title = "Shorts",
+                TargetSquareTile(
+                    title = stringResource(R.string.target_shorts),
                     checked = settings.blockYoutubeShorts,
-                    onCheckedChange = onToggleYoutube
+                    onCheckedChange = onToggleYoutube,
+                    modifier = Modifier.weight(1f),
+                    glyph = { tint ->
+                        ShortsGlyph(tint = tint, modifier = Modifier.size(32.dp))
+                    }
                 )
-                TargetToggleCard(
-                    icon = Icons.Rounded.Movie,
-                    title = "Reels",
+                TargetSquareTile(
+                    title = stringResource(R.string.target_reels),
                     checked = settings.blockInstagramReels,
-                    onCheckedChange = onToggleInstagram
+                    onCheckedChange = onToggleInstagram,
+                    modifier = Modifier.weight(1f),
+                    glyph = { tint ->
+                        ReelsGlyph(tint = tint, modifier = Modifier.size(32.dp))
+                    }
                 )
-                TargetToggleCard(
-                    icon = Icons.Rounded.Language,
-                    title = "Browsers",
-                    checked = settings.blockBrowsers,
-                    onCheckedChange = onToggleBrowsers
-                )
-
-                if (settings.hiddenFeaturesUnlocked) {
-                    HiddenTinderCard(
-                        checked = settings.blockTinder,
-                        onCheckedChange = onToggleTinder,
-                        onHide = onHideVault
-                    )
-                }
             }
 
-            // Compact Timer Strip
+            if (settings.hiddenFeaturesUnlocked) {
+                HiddenTinderCard(
+                    checked = settings.blockTinder,
+                    onCheckedChange = onToggleTinder,
+                    onHide = onHideVault
+                )
+            }
+
             CompactTimerSection(
                 settings = settings,
                 isTimedActive = isTimedActive,
@@ -397,20 +401,29 @@ private fun StundenblumeScreen(
                 onCustomSliderChange = onCustomSliderChange
             )
 
-            // Collapsible Advanced Settings
             AdvancedSettingsSection(
                 expanded = advancedExpanded,
                 onToggleExpand = { advancedExpanded = !advancedExpanded },
                 settings = settings,
+                isServiceConnected = isServiceConnected,
                 isBatteryUnrestricted = isBatteryUnrestricted,
+                onToggleBrowsers = onToggleBrowsers,
                 onToggleAllowDm = onToggleAllowDm,
                 onCooldownChange = onCooldownChange,
+                onHardPause = onHardPause,
                 onOpenAccessibility = onOpenAccessibility,
                 onFixBattery = onFixBattery,
                 onResetCount = onResetCount
             )
 
-            Spacer(Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.footer_version, BuildConfig.VERSION_NAME),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .align(Alignment.CenterHorizontally)
+                    .padding(top = 2.dp, bottom = 10.dp)
+            )
         }
     }
 }
@@ -418,7 +431,8 @@ private fun StundenblumeScreen(
 @Composable
 private fun TopBar(
     totalBlocked: Int,
-    onTitleTap: () -> Unit
+    onTitleTap: () -> Unit,
+    onOpenHelp: () -> Unit
 ) {
     val noRipple = remember { MutableInteractionSource() }
     Row(
@@ -427,7 +441,7 @@ private fun TopBar(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "Stundenblume",
+            text = stringResource(R.string.app_name),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.Bold,
             color = MaterialTheme.colorScheme.onBackground,
@@ -437,26 +451,41 @@ private fun TopBar(
                 onClick = onTitleTap
             )
         )
-        Surface(
-            shape = RoundedCornerShape(50),
-            color = MaterialTheme.colorScheme.surfaceVariant
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+            Surface(
+                shape = RoundedCornerShape(50),
+                color = MaterialTheme.colorScheme.surfaceVariant
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Shield,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = totalBlocked.toString(),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+            }
+            IconButton(
+                onClick = onOpenHelp,
+                modifier = Modifier.size(34.dp)
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Shield,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(14.dp)
-                )
-                Text(
-                    text = totalBlocked.toString(),
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
+                    imageVector = Icons.Rounded.HelpOutline,
+                    contentDescription = stringResource(R.string.help_title),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -464,259 +493,119 @@ private fun TopBar(
 }
 
 @Composable
-private fun HeroOrbSection(
-    emblemState: EmblemState,
+private fun HeroBannerCard(
+    morphProgress: Float,
+    settings: StundenblumeSettings,
     isServiceActive: Boolean,
-    isServiceConnected: Boolean,
     nothingBlocked: Boolean,
     isTimedActive: Boolean,
     remainingMs: Long,
-    onOrbClick: () -> Unit,
+    onPrimaryAction: () -> Unit,
     onStopTimer: () -> Unit
 ) {
     val accent = MaterialTheme.colorScheme.primary
-    val surface = MaterialTheme.colorScheme.surface
 
-    val statusText = when {
-        !isServiceActive -> "PAUSED"
-        nothingBlocked -> "UNWATCHED"
-        emblemState == EmblemState.CLOSING -> "CLOSING"
-        else -> "PROTECTED"
+    val titleRes = when {
+        !isServiceActive -> R.string.status_service_off
+        nothingBlocked -> R.string.status_soft_paused
+        morphProgress >= 0.4f -> R.string.status_closing
+        else -> R.string.status_protected
     }
 
-    val actionHint = when {
-        !isServiceActive -> "Tap to enable"
-        nothingBlocked -> "Tap to protect"
-        isServiceConnected -> "Tap to pause (Banking)"
-        else -> "Tap for settings"
+    val subtitleText = when {
+        !isServiceActive -> stringResource(R.string.subtitle_service_off)
+        settings.isSoftPaused -> stringResource(R.string.subtitle_soft_paused)
+        !TimerPolicy.hasAnyTargetEnabled(settings) -> stringResource(R.string.subtitle_no_targets)
+        nothingBlocked && settings.scheduleMode == BlockScheduleMode.TIMED -> {
+            stringResource(R.string.subtitle_timer_ended)
+        }
+        isTimedActive -> TimerPolicy.formatRemaining(remainingMs)
+        else -> stringResource(R.string.subtitle_protected)
     }
 
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-        modifier = Modifier.padding(vertical = 4.dp)
+    val buttonLabelRes = when {
+        !isServiceActive -> R.string.action_enable_service
+        nothingBlocked -> R.string.action_resume
+        else -> R.string.action_pause
+    }
+
+    Card(
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, accent.copy(alpha = 0.3f)),
+        modifier = Modifier.fillMaxWidth()
     ) {
-        Surface(
-            shape = CircleShape,
-            color = surface,
-            border = BorderStroke(2.5.dp, accent.copy(alpha = 0.75f)),
-            shadowElevation = 10.dp,
+        Row(
             modifier = Modifier
-                .size(176.dp)
-                .clip(CircleShape)
-                .clickable(onClick = onOrbClick)
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.radialGradient(
-                            colors = listOf(
-                                accent.copy(alpha = 0.16f),
-                                Color.Transparent
-                            )
-                        )
-                    )
-            ) {
-                MomoEmblemCanvas(
-                    state = emblemState,
-                    accent = accent,
-                    modifier = Modifier.size(116.dp)
-                )
-            }
-        }
-
-        Text(
-            text = statusText,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 2.sp,
-            color = accent
-        )
-
-        if (isTimedActive) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = TimerPolicy.formatRemaining(remainingMs),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-                Text(
-                    text = "·",
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "End",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = accent,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.clickable(onClick = onStopTimer)
-                )
-            }
-        } else {
-            Text(
-                text = actionHint,
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+            MomoHeroEmblem(
+                progress = morphProgress,
+                accent = accent,
+                modifier = Modifier.size(104.dp)
             )
-        }
-    }
-}
 
-@Composable
-private fun MomoEmblemCanvas(
-    state: EmblemState,
-    accent: Color,
-    modifier: Modifier = Modifier
-) {
-    Canvas(modifier = modifier) {
-        val w = size.width
-        val h = size.height
-        val cx = w / 2f
-        val cy = h / 2f
-
-        // Subtle clock-ring dial shared across all 3 states
-        val ringRadius = w * 0.44f
-        drawCircle(
-            color = accent.copy(alpha = 0.16f),
-            radius = ringRadius,
-            center = Offset(cx, cy),
-            style = Stroke(width = 1.5.dp.toPx())
-        )
-
-        when (state) {
-            EmblemState.BLOOMING -> {
-                val stroke = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-                // Stem
-                drawLine(
-                    color = accent.copy(alpha = 0.8f),
-                    start = Offset(cx, cy + h * 0.14f),
-                    end = Offset(cx, h * 0.88f),
-                    strokeWidth = 2.5.dp.toPx(),
-                    cap = StrokeCap.Round
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = stringResource(titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                    color = accent
                 )
-                // Center petal
-                val centerPetal = Path().apply {
-                    moveTo(cx, cy + h * 0.14f)
-                    quadraticTo(cx - w * 0.14f, cy - h * 0.08f, cx, h * 0.14f)
-                    quadraticTo(cx + w * 0.14f, cy - h * 0.08f, cx, cy + h * 0.14f)
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = subtitleText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    if (isTimedActive && !nothingBlocked) {
+                        Text(
+                            text = stringResource(R.string.action_end_timer),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = accent,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.clickable(onClick = onStopTimer)
+                        )
+                    }
                 }
-                drawPath(centerPetal, color = accent.copy(alpha = 0.25f))
-                drawPath(centerPetal, color = accent, style = stroke)
 
-                // Left outer petal
-                val leftPetal = Path().apply {
-                    moveTo(cx, cy + h * 0.14f)
-                    quadraticTo(cx - w * 0.28f, cy + h * 0.04f, cx - w * 0.34f, cy - h * 0.14f)
-                    quadraticTo(cx - w * 0.14f, cy - h * 0.10f, cx, cy + h * 0.14f)
-                }
-                drawPath(leftPetal, color = accent.copy(alpha = 0.18f))
-                drawPath(leftPetal, color = accent, style = stroke)
+                Spacer(Modifier.height(2.dp))
 
-                // Right outer petal
-                val rightPetal = Path().apply {
-                    moveTo(cx, cy + h * 0.14f)
-                    quadraticTo(cx + w * 0.28f, cy + h * 0.04f, cx + w * 0.34f, cy - h * 0.14f)
-                    quadraticTo(cx + w * 0.14f, cy - h * 0.10f, cx, cy + h * 0.14f)
-                }
-                drawPath(rightPetal, color = accent.copy(alpha = 0.18f))
-                drawPath(rightPetal, color = accent, style = stroke)
-
-                // Gold core anchor
-                drawCircle(
-                    color = accent,
-                    radius = w * 0.055f,
-                    center = Offset(cx, cy + h * 0.08f)
-                )
-            }
-
-            EmblemState.CLOSING -> {
-                val stroke = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round)
-                // Stem
-                drawLine(
-                    color = accent.copy(alpha = 0.7f),
-                    start = Offset(cx, cy + h * 0.18f),
-                    end = Offset(cx, h * 0.88f),
-                    strokeWidth = 2.5.dp.toPx(),
-                    cap = StrokeCap.Round
-                )
-                // Tightly folded bud
-                val bud = Path().apply {
-                    moveTo(cx, cy + h * 0.18f)
-                    quadraticTo(cx - w * 0.22f, cy, cx - w * 0.10f, h * 0.20f)
-                    lineTo(cx, h * 0.16f)
-                    lineTo(cx + w * 0.10f, h * 0.20f)
-                    quadraticTo(cx + w * 0.22f, cy, cx, cy + h * 0.18f)
-                }
-                drawPath(bud, color = accent.copy(alpha = 0.22f))
-                drawPath(bud, color = accent, style = stroke)
-
-                // Center fold line
-                drawLine(
-                    color = accent.copy(alpha = 0.7f),
-                    start = Offset(cx, h * 0.18f),
-                    end = Offset(cx, cy + h * 0.16f),
-                    strokeWidth = 1.6.dp.toPx()
-                )
-            }
-
-            EmblemState.CIGAR -> {
-                val cigarW = w * 0.22f
-                val cigarH = h * 0.56f
-                val left = cx - cigarW / 2f
-                val top = cy - cigarH * 0.36f
-                val ashColor = Color(0xFF9CA3AF)
-                val bodyColor = Color(0xFF4B5563)
-
-                // Subtle cold-blue smoke wisp
-                val smoke = Path().apply {
-                    moveTo(cx, top - h * 0.04f)
-                    quadraticTo(cx - w * 0.08f, top - h * 0.12f, cx + w * 0.04f, top - h * 0.19f)
-                }
-                drawPath(
-                    smoke,
-                    color = accent.copy(alpha = 0.7f),
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                )
-
-                // Rolled cigar body
-                drawRoundRect(
-                    color = bodyColor,
-                    topLeft = Offset(left, top),
-                    size = Size(cigarW, cigarH),
-                    cornerRadius = CornerRadius(cigarW * 0.45f, cigarW * 0.45f)
-                )
-                drawRoundRect(
-                    color = ashColor.copy(alpha = 0.6f),
-                    topLeft = Offset(left, top),
-                    size = Size(cigarW, cigarH),
-                    cornerRadius = CornerRadius(cigarW * 0.45f, cigarW * 0.45f),
-                    style = Stroke(width = 1.6.dp.toPx())
-                )
-
-                // Diagonal petal-wrap seams
-                for (i in 1..3) {
-                    val y = top + cigarH * (0.25f + i * 0.17f)
-                    drawLine(
-                        color = Color(0xFF1F2937),
-                        start = Offset(left + 2f, y + 6f),
-                        end = Offset(left + cigarW - 2f, y - 6f),
-                        strokeWidth = 1.5.dp.toPx()
+                Button(
+                    onClick = onPrimaryAction,
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = accent,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Icon(
+                        imageVector = if (!isServiceActive || nothingBlocked) {
+                            Icons.Rounded.PlayArrow
+                        } else {
+                            Icons.Rounded.Pause
+                        },
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(buttonLabelRes),
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
-
-                // Cold-blue ember tip
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(left + 2f, top),
-                    size = Size(cigarW - 4f, h * 0.065f),
-                    cornerRadius = CornerRadius(cigarW * 0.4f, cigarW * 0.4f)
-                )
             }
         }
     }
@@ -733,7 +622,7 @@ private fun BatteryWarningBanner(onFixBattery: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 14.dp, vertical = 8.dp),
+                .padding(horizontal = 14.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
@@ -748,27 +637,38 @@ private fun BatteryWarningBanner(onFixBattery: () -> Unit) {
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
-                    text = "Battery restricted",
+                    text = stringResource(R.string.battery_restricted_banner),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium
                 )
             }
             TextButton(onClick = onFixBattery) {
-                Text("Fix", color = Color(0xFFF59E0B), fontWeight = FontWeight.Bold)
+                Text(
+                    text = stringResource(R.string.action_fix),
+                    color = Color(0xFFF59E0B),
+                    fontWeight = FontWeight.Bold
+                )
             }
         }
     }
 }
 
 @Composable
-private fun TargetToggleCard(
-    icon: ImageVector,
+private fun TargetSquareTile(
     title: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    glyph: @Composable (Color) -> Unit
 ) {
+    val tint = if (checked) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
     Card(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
             width = 1.dp,
@@ -778,28 +678,20 @@ private fun TargetToggleCard(
                 MaterialTheme.colorScheme.surfaceVariant
             }
         ),
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+        modifier = modifier.clickable { onCheckedChange(!checked) }
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = if (checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(26.dp)
-            )
-            Spacer(Modifier.width(14.dp))
+            glyph(tint)
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold,
-                modifier = Modifier.weight(1f)
+                fontWeight = FontWeight.SemiBold
             )
             Switch(
                 checked = checked,
@@ -825,24 +717,24 @@ private fun HiddenTinderCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 18.dp, vertical = 12.dp),
+                .padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(20.dp)
             )
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(12.dp))
             Text(
-                text = "Tinder",
+                text = stringResource(R.string.target_tinder),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.weight(1f)
             )
             TextButton(onClick = onHide) {
-                Text("Hide", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.action_hide), style = MaterialTheme.typography.labelMedium)
             }
             Switch(
                 checked = checked,
@@ -875,9 +767,9 @@ private fun CompactTimerSection(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             FilterChip(
-                selected = settings.scheduleMode == BlockScheduleMode.ALWAYS,
+                selected = settings.scheduleMode == BlockScheduleMode.ALWAYS && !settings.isSoftPaused,
                 onClick = onSelectAlways,
-                label = { Text("Always") },
+                label = { Text(stringResource(R.string.timer_always)) },
                 colors = FilterChipDefaults.filterChipColors(
                     selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
                     selectedLabelColor = MaterialTheme.colorScheme.primary
@@ -897,7 +789,7 @@ private fun CompactTimerSection(
             FilterChip(
                 selected = customExpanded,
                 onClick = onToggleCustom,
-                label = { Text("Custom") }
+                label = { Text(stringResource(R.string.timer_custom)) }
             )
         }
 
@@ -920,7 +812,10 @@ private fun CompactTimerSection(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text("Duration", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            text = stringResource(R.string.timer_duration),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
                         Text(
                             text = formatMinutesLabel(settings.customTimerMinutes),
                             style = MaterialTheme.typography.bodyMedium,
@@ -943,7 +838,12 @@ private fun CompactTimerSection(
                         onClick = { onStartPreset(settings.customTimerMinutes) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Start ${formatMinutesLabel(settings.customTimerMinutes)}")
+                        Text(
+                            stringResource(
+                                R.string.timer_start_format,
+                                formatMinutesLabel(settings.customTimerMinutes)
+                            )
+                        )
                     }
                 }
             }
@@ -956,9 +856,12 @@ private fun AdvancedSettingsSection(
     expanded: Boolean,
     onToggleExpand: () -> Unit,
     settings: StundenblumeSettings,
+    isServiceConnected: Boolean,
     isBatteryUnrestricted: Boolean,
+    onToggleBrowsers: (Boolean) -> Unit,
     onToggleAllowDm: (Boolean) -> Unit,
     onCooldownChange: (Long) -> Unit,
+    onHardPause: () -> Unit,
     onOpenAccessibility: () -> Unit,
     onFixBattery: () -> Unit,
     onResetCount: () -> Unit
@@ -983,7 +886,7 @@ private fun AdvancedSettingsSection(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Advanced Settings",
+                    text = stringResource(R.string.advanced_settings_title),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -1009,18 +912,45 @@ private fun AdvancedSettingsSection(
                 ) {
                     HorizontalDivider()
 
+                    // Mobile Browsers (moved from front screen, synced with Shorts/Reels)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Allow DM clips",
+                                text = stringResource(R.string.adv_browsers_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = "30s grace for Instagram DMs & single /reel/ links",
+                                text = stringResource(R.string.adv_browsers_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Switch(
+                            checked = settings.blockBrowsers,
+                            onCheckedChange = onToggleBrowsers
+                        )
+                    }
+
+                    HorizontalDivider()
+
+                    // Allow DM single clips
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.adv_dm_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = stringResource(R.string.adv_dm_subtitle),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1034,18 +964,19 @@ private fun AdvancedSettingsSection(
 
                     HorizontalDivider()
 
+                    // Action Cooldown
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = "Action Cooldown",
+                                text = stringResource(R.string.adv_cooldown_title),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = "${settings.debounceCooldownMs} ms",
+                                text = stringResource(R.string.adv_cooldown_ms, settings.debounceCooldownMs),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.SemiBold
@@ -1061,6 +992,43 @@ private fun AdvancedSettingsSection(
 
                     HorizontalDivider()
 
+                    // Reserved Language slot for Roadmap #2
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Translate,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.adv_language_title),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium
+                            )
+                            Text(
+                                text = stringResource(R.string.adv_language_system),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    HorizontalDivider()
+
+                    if (isServiceConnected) {
+                        OutlinedButton(
+                            onClick = onHardPause,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(stringResource(R.string.adv_hard_pause))
+                        }
+                    }
+
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1069,13 +1037,17 @@ private fun AdvancedSettingsSection(
                             onClick = onOpenAccessibility,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Accessibility")
+                            Text(stringResource(R.string.adv_accessibility))
                         }
                         OutlinedButton(
                             onClick = onFixBattery,
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text(if (isBatteryUnrestricted) "Battery OK" else "Fix Battery")
+                            Text(
+                                stringResource(
+                                    if (isBatteryUnrestricted) R.string.adv_battery_ok else R.string.adv_battery_fix
+                                )
+                            )
                         }
                     }
 
@@ -1085,13 +1057,13 @@ private fun AdvancedSettingsSection(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Blocks triggered: ${settings.totalBlockedCount}",
+                            text = stringResource(R.string.adv_blocks_triggered, settings.totalBlockedCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (settings.totalBlockedCount > 0) {
                             TextButton(onClick = onResetCount) {
-                                Text("Reset")
+                                Text(stringResource(R.string.action_reset))
                             }
                         }
                     }
@@ -1101,19 +1073,12 @@ private fun AdvancedSettingsSection(
                         color = MaterialTheme.colorScheme.surfaceVariant
                     ) {
                         Text(
-                            text = "Banking tip: Add the \"Stundenblume\" tile to Quick Settings for one-tap pause.",
+                            text = stringResource(R.string.adv_banking_tip),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(10.dp)
                         )
                     }
-
-                    Text(
-                        text = "v${BuildConfig.VERSION_NAME} · 100% Offline · com.syndicatian.stundenblume",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.align(Alignment.CenterHorizontally)
-                    )
                 }
             }
         }
