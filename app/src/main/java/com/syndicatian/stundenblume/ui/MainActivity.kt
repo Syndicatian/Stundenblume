@@ -2,8 +2,6 @@ package com.syndicatian.stundenblume.ui
 
 import android.app.Activity
 import android.content.Context
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.RadioButton
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -42,6 +40,7 @@ import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -53,6 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
@@ -108,7 +108,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
-
 
 @Composable
 private fun StundenblumeApp(repo: SettingsRepository) {
@@ -198,7 +197,6 @@ private fun StundenblumeApp(repo: SettingsRepository) {
             },
             onOpenHelp = { showHelpSheet = true },
             onOpenLanguage = { showLanguageDialog = true },
-
             onPrimaryHeroAction = {
                 when {
                     !isServiceActive -> SystemStatusHelper.openAccessibilitySettings(context)
@@ -239,7 +237,7 @@ private fun StundenblumeApp(repo: SettingsRepository) {
             onResetCount = repo::resetBlockedCount
         )
 
-           if (showHelpSheet) {
+        if (showHelpSheet) {
             StundenblumeHelpSheet(onDismiss = { showHelpSheet = false })
         }
 
@@ -255,8 +253,6 @@ private fun StundenblumeApp(repo: SettingsRepository) {
                 },
                 onDismiss = { showLanguageDialog = false }
             )
-        }
-
         }
     }
 }
@@ -439,17 +435,12 @@ private fun StundenblumeScreen(
                 onToggleBrowsers = onToggleBrowsers,
                 onToggleAllowDm = onToggleAllowDm,
                 onCooldownChange = onCooldownChange,
-                onCooldownChange: (Long) -> Unit,
-                onOpenLanguage: () -> Unit,
-                onHardPause: () -> Unit,
-
                 onOpenLanguage = onOpenLanguage,
                 onHardPause = onHardPause,
                 onOpenAccessibility = onOpenAccessibility,
                 onFixBattery = onFixBattery,
                 onResetCount = onResetCount
             )
-
 
             Text(
                 text = stringResource(R.string.footer_version, BuildConfig.VERSION_NAME),
@@ -935,6 +926,7 @@ private fun AdvancedSettingsSection(
     onToggleBrowsers: (Boolean) -> Unit,
     onToggleAllowDm: (Boolean) -> Unit,
     onCooldownChange: (Long) -> Unit,
+    onOpenLanguage: () -> Unit,
     onHardPause: () -> Unit,
     onOpenAccessibility: () -> Unit,
     onFixBattery: () -> Unit,
@@ -1067,9 +1059,18 @@ private fun AdvancedSettingsSection(
 
                     HorizontalDivider()
 
-                    // Language slot (wired in Roadmap #2)
+                    // Language picker
+                    val currentLanguageLabel = when (settings.languageTag) {
+                        "en" -> "English"
+                        "ko" -> "한국어"
+                        "de" -> "Deutsch"
+                        else -> stringResource(R.string.adv_language_system)
+                    }
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = onOpenLanguage)
+                            .padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
@@ -1086,7 +1087,7 @@ private fun AdvancedSettingsSection(
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = stringResource(R.string.adv_language_system),
+                                text = currentLanguageLabel,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -1165,4 +1166,47 @@ private fun formatMinutesLabel(minutes: Int): String {
         h > 0 -> "${h}h"
         else -> "${m}m"
     }
+}
+
+@Composable
+private fun LanguagePickerDialog(
+    currentTag: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    val options = listOf(
+        "" to stringResource(R.string.adv_language_system),
+        "en" to "English",
+        "ko" to "한국어",
+        "de" to "Deutsch"
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.adv_language_title)) },
+        text = {
+            Column {
+                options.forEach { (tag, label) ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(tag) }
+                            .padding(vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(
+                            selected = currentTag == tag,
+                            onClick = { onSelect(tag) }
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.help_close))
+            }
+        }
+    )
 }
