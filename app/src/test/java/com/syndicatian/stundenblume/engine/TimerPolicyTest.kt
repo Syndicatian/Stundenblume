@@ -14,7 +14,7 @@ class TimerPolicyTest {
         val allOff = StundenblumeSettings(
             blockYoutubeShorts = false,
             blockInstagramReels = false,
-            blockBrowsers = false,
+            blockBrowsers = true,
             blockTinder = false
         )
         assertTrue(TimerPolicy.isNothingBlocked(allOff, isServiceActive = true, nowEpochMs = 1_000L))
@@ -22,6 +22,12 @@ class TimerPolicyTest {
         val normalOn = StundenblumeSettings()
         assertFalse(TimerPolicy.isNothingBlocked(normalOn, isServiceActive = true, nowEpochMs = 1_000L))
         assertTrue(TimerPolicy.isNothingBlocked(normalOn, isServiceActive = false, nowEpochMs = 1_000L))
+    }
+
+    @Test
+    fun softPauseSwitchesToCigarEvenWhileServiceIsActive() {
+        val softPaused = StundenblumeSettings(isSoftPaused = true)
+        assertTrue(TimerPolicy.isNothingBlocked(softPaused, isServiceActive = true, nowEpochMs = 1_000L))
     }
 
     @Test
