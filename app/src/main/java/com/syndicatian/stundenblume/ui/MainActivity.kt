@@ -126,6 +126,7 @@ private fun StundenblumeApp(repo: SettingsRepository) {
     }
     var nowEpochMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var showHelpSheet by remember { mutableStateOf(false) }
+    var showLanguageDialog by remember { mutableStateOf(false) }
 
     val secretTrigger = remember { HiddenTriggerDetector(requiredTaps = 7, windowMs = 3_000L) }
 
@@ -196,6 +197,8 @@ private fun StundenblumeApp(repo: SettingsRepository) {
                 }
             },
             onOpenHelp = { showHelpSheet = true },
+            onOpenLanguage = { showLanguageDialog = true },
+
             onPrimaryHeroAction = {
                 when {
                     !isServiceActive -> SystemStatusHelper.openAccessibilitySettings(context)
@@ -236,8 +239,24 @@ private fun StundenblumeApp(repo: SettingsRepository) {
             onResetCount = repo::resetBlockedCount
         )
 
-        if (showHelpSheet) {
+           if (showHelpSheet) {
             StundenblumeHelpSheet(onDismiss = { showHelpSheet = false })
+        }
+
+        if (showLanguageDialog) {
+            LanguagePickerDialog(
+                currentTag = settings.languageTag,
+                onSelect = { tag ->
+                    showLanguageDialog = false
+                    if (tag != settings.languageTag) {
+                        repo.setLanguageTag(tag)
+                        (context as? Activity)?.recreate()
+                    }
+                },
+                onDismiss = { showLanguageDialog = false }
+            )
+        }
+
         }
     }
 }
@@ -303,6 +322,7 @@ private fun StundenblumeScreen(
     remainingMs: Long,
     onTitleTap: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenLanguage: () -> Unit,
     onPrimaryHeroAction: () -> Unit,
     onHardPause: () -> Unit,
     onOpenAccessibility: () -> Unit,
@@ -419,11 +439,17 @@ private fun StundenblumeScreen(
                 onToggleBrowsers = onToggleBrowsers,
                 onToggleAllowDm = onToggleAllowDm,
                 onCooldownChange = onCooldownChange,
+                onCooldownChange: (Long) -> Unit,
+                onOpenLanguage: () -> Unit,
+                onHardPause: () -> Unit,
+
+                onOpenLanguage = onOpenLanguage,
                 onHardPause = onHardPause,
                 onOpenAccessibility = onOpenAccessibility,
                 onFixBattery = onFixBattery,
                 onResetCount = onResetCount
             )
+
 
             Text(
                 text = stringResource(R.string.footer_version, BuildConfig.VERSION_NAME),
