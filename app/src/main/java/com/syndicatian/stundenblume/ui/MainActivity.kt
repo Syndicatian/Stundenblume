@@ -18,8 +18,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -74,6 +72,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -196,7 +195,6 @@ private fun StundenblumeApp(repo: SettingsRepository) {
                         repo.setAlwaysOnSchedule()
                     }
                     nothingBlocked -> {
-                        // All targets were off: re-enable Shorts & Reels together
                         repo.setBlockYoutubeShorts(true)
                         repo.setBlockInstagramReels(true)
                     }
@@ -242,42 +240,44 @@ private fun StundenblumeTheme(
 ) {
     val animSpec = tween<Color>(durationMillis = 550)
 
+    // Protected: Matte Obsidian + Muted Brass
+    // Unwatched (Grey Gentlemen): Ink Charcoal + Overcast Slate + Chalk Ash
     val primary by animateColorAsState(
-        targetValue = if (nothingBlocked) Color(0xFF38BDF8) else Color(0xFFF6C67A),
+        targetValue = if (nothingBlocked) Color(0xFFC2C9CE) else Color(0xFFC9A96E),
         animationSpec = animSpec,
         label = "primary"
     )
     val secondary by animateColorAsState(
-        targetValue = if (nothingBlocked) Color(0xFF94A3B8) else Color(0xFFA78BFA),
+        targetValue = if (nothingBlocked) Color(0xFF7C8791) else Color(0xFFA39A88),
         animationSpec = animSpec,
         label = "secondary"
     )
     val background by animateColorAsState(
-        targetValue = if (nothingBlocked) Color(0xFF141517) else Color(0xFF0E0D1F),
+        targetValue = if (nothingBlocked) Color(0xFF121416) else Color(0xFF111110),
         animationSpec = animSpec,
         label = "background"
     )
     val surface by animateColorAsState(
-        targetValue = if (nothingBlocked) Color(0xFF1E2024) else Color(0xFF171630),
+        targetValue = if (nothingBlocked) Color(0xFF1B1E22) else Color(0xFF1A1A18),
         animationSpec = animSpec,
         label = "surface"
     )
     val surfaceVariant by animateColorAsState(
-        targetValue = if (nothingBlocked) Color(0xFF282B30) else Color(0xFF232245),
+        targetValue = if (nothingBlocked) Color(0xFF252A30) else Color(0xFF242420),
         animationSpec = animSpec,
         label = "surfaceVariant"
     )
 
     val colors = darkColorScheme(
         primary = primary,
-        onPrimary = Color(0xFF121218),
+        onPrimary = Color(0xFF111315),
         secondary = secondary,
         surface = surface,
         surfaceVariant = surfaceVariant,
         background = background,
-        onBackground = Color(0xFFF3F4F6),
-        onSurface = Color(0xFFF3F4F6),
-        onSurfaceVariant = Color(0xFF9CA3AF)
+        onBackground = Color(0xFFEAECEB),
+        onSurface = Color(0xFFEAECEB),
+        onSurfaceVariant = Color(0xFF8E959B)
     )
     MaterialTheme(colorScheme = colors, content = content)
 }
@@ -363,7 +363,7 @@ private fun StundenblumeScreen(
                     onCheckedChange = onToggleYoutube,
                     modifier = Modifier.weight(1f),
                     glyph = { tint ->
-                        ShortsGlyph(tint = tint, modifier = Modifier.size(32.dp))
+                        ShortsGlyph(tint = tint, modifier = Modifier.size(30.dp))
                     }
                 )
                 TargetSquareTile(
@@ -372,7 +372,7 @@ private fun StundenblumeScreen(
                     onCheckedChange = onToggleInstagram,
                     modifier = Modifier.weight(1f),
                     glyph = { tint ->
-                        ReelsGlyph(tint = tint, modifier = Modifier.size(32.dp))
+                        ReelsGlyph(tint = tint, modifier = Modifier.size(30.dp))
                     }
                 )
             }
@@ -453,34 +453,28 @@ private fun TopBar(
         )
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = MaterialTheme.colorScheme.surfaceVariant
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(14.dp)
-                    )
-                    Text(
-                        text = totalBlocked.toString(),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
+                Icon(
+                    imageVector = Icons.Rounded.Shield,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(15.dp)
+                )
+                Text(
+                    text = totalBlocked.toString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
             IconButton(
                 onClick = onOpenHelp,
-                modifier = Modifier.size(34.dp)
+                modifier = Modifier.size(32.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.HelpOutline,
@@ -530,9 +524,8 @@ private fun HeroBannerCard(
     }
 
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, accent.copy(alpha = 0.3f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -545,7 +538,7 @@ private fun HeroBannerCard(
             MomoHeroEmblem(
                 progress = morphProgress,
                 accent = accent,
-                modifier = Modifier.size(104.dp)
+                modifier = Modifier.size(100.dp)
             )
 
             Column(
@@ -556,7 +549,7 @@ private fun HeroBannerCard(
                     text = stringResource(titleRes),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.sp,
+                    letterSpacing = 0.8.sp,
                     color = accent
                 )
 
@@ -588,7 +581,7 @@ private fun HeroBannerCard(
                         containerColor = accent,
                         contentColor = MaterialTheme.colorScheme.onPrimary
                     ),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(10.dp),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Icon(
@@ -615,8 +608,8 @@ private fun HeroBannerCard(
 private fun BatteryWarningBanner(onFixBattery: () -> Unit) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = Color(0xFFF59E0B).copy(alpha = 0.14f),
-        border = BorderStroke(1.dp, Color(0xFFF59E0B).copy(alpha = 0.4f)),
+        color = Color(0xFFD97706).copy(alpha = 0.14f),
+        border = BorderStroke(1.dp, Color(0xFFD97706).copy(alpha = 0.35f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -633,7 +626,7 @@ private fun BatteryWarningBanner(onFixBattery: () -> Unit) {
                 Icon(
                     imageVector = Icons.Rounded.BatteryAlert,
                     contentDescription = null,
-                    tint = Color(0xFFF59E0B),
+                    tint = Color(0xFFD97706),
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
@@ -645,7 +638,7 @@ private fun BatteryWarningBanner(onFixBattery: () -> Unit) {
             TextButton(onClick = onFixBattery) {
                 Text(
                     text = stringResource(R.string.action_fix),
-                    color = Color(0xFFF59E0B),
+                    color = Color(0xFFD97706),
                     fontWeight = FontWeight.Bold
                 )
             }
@@ -668,16 +661,8 @@ private fun TargetSquareTile(
     }
 
     Card(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(
-            width = 1.dp,
-            color = if (checked) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            }
-        ),
         modifier = modifier.clickable { onCheckedChange(!checked) }
     ) {
         Column(
@@ -709,7 +694,7 @@ private fun HiddenTinderCard(
 ) {
     Card(
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!checked) }
@@ -724,7 +709,7 @@ private fun HiddenTinderCard(
                 imageVector = Icons.Rounded.Lock,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(12.dp))
             Text(
@@ -744,7 +729,6 @@ private fun HiddenTinderCard(
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CompactTimerSection(
     settings: StundenblumeSettings,
@@ -755,41 +739,95 @@ private fun CompactTimerSection(
     onStartPreset: (Int) -> Unit,
     onCustomSliderChange: (Int) -> Unit
 ) {
-    val presets = listOf(15 to "15m", 30 to "30m", 60 to "1h", 120 to "2h")
+    val chipColors = FilterChipDefaults.filterChipColors(
+        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
+        selectedLabelColor = MaterialTheme.colorScheme.primary
+    )
+    val chipShape = RoundedCornerShape(10.dp)
 
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FlowRow(
+        // Row 1: Always | 15m | 30m
+        Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(
                 selected = settings.scheduleMode == BlockScheduleMode.ALWAYS && !settings.isSoftPaused,
                 onClick = onSelectAlways,
-                label = { Text(stringResource(R.string.timer_always)) },
-                colors = FilterChipDefaults.filterChipColors(
-                    selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                    selectedLabelColor = MaterialTheme.colorScheme.primary
-                )
-            )
-            presets.forEach { (minutes, label) ->
-                FilterChip(
-                    selected = isTimedActive && settings.customTimerMinutes == minutes,
-                    onClick = { onStartPreset(minutes) },
-                    label = { Text(label) },
-                    colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
-                        selectedLabelColor = MaterialTheme.colorScheme.primary
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text(
+                        text = stringResource(R.string.timer_always),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
                     )
-                )
-            }
+                }
+            )
+            FilterChip(
+                selected = isTimedActive && settings.customTimerMinutes == 15,
+                onClick = { onStartPreset(15) },
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text("15m", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+            )
+            FilterChip(
+                selected = isTimedActive && settings.customTimerMinutes == 30,
+                onClick = { onStartPreset(30) },
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text("30m", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+            )
+        }
+
+        // Row 2: 1h | 2h | Custom
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterChip(
+                selected = isTimedActive && settings.customTimerMinutes == 60,
+                onClick = { onStartPreset(60) },
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text("1h", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+            )
+            FilterChip(
+                selected = isTimedActive && settings.customTimerMinutes == 120,
+                onClick = { onStartPreset(120) },
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text("2h", textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                }
+            )
             FilterChip(
                 selected = customExpanded,
                 onClick = onToggleCustom,
-                label = { Text(stringResource(R.string.timer_custom)) }
+                shape = chipShape,
+                colors = chipColors,
+                modifier = Modifier.weight(1f),
+                label = {
+                    Text(
+                        text = stringResource(R.string.timer_custom),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                }
             )
         }
 
@@ -836,6 +874,7 @@ private fun CompactTimerSection(
                     )
                     Button(
                         onClick = { onStartPreset(settings.customTimerMinutes) },
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -870,6 +909,7 @@ private fun AdvancedSettingsSection(
         targetValue = if (expanded) 180f else 0f,
         label = "chevron"
     )
+    val buttonShape = RoundedCornerShape(10.dp)
 
     Card(
         shape = RoundedCornerShape(16.dp),
@@ -912,7 +952,7 @@ private fun AdvancedSettingsSection(
                 ) {
                     HorizontalDivider()
 
-                    // Mobile Browsers (moved from front screen, synced with Shorts/Reels)
+                    // Mobile Browsers
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
@@ -992,7 +1032,7 @@ private fun AdvancedSettingsSection(
 
                     HorizontalDivider()
 
-                    // Reserved Language slot for Roadmap #2
+                    // Language slot (wired in Roadmap #2)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -1023,6 +1063,7 @@ private fun AdvancedSettingsSection(
                     if (isServiceConnected) {
                         OutlinedButton(
                             onClick = onHardPause,
+                            shape = buttonShape,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.adv_hard_pause))
@@ -1035,12 +1076,14 @@ private fun AdvancedSettingsSection(
                     ) {
                         OutlinedButton(
                             onClick = onOpenAccessibility,
+                            shape = buttonShape,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(stringResource(R.string.adv_accessibility))
                         }
                         OutlinedButton(
                             onClick = onFixBattery,
+                            shape = buttonShape,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
@@ -1068,17 +1111,11 @@ private fun AdvancedSettingsSection(
                         }
                     }
 
-                    Surface(
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant
-                    ) {
-                        Text(
-                            text = stringResource(R.string.adv_banking_tip),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
+                    Text(
+                        text = stringResource(R.string.adv_banking_tip),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
                 }
             }
         }
