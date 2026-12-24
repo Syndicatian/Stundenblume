@@ -61,7 +61,7 @@
     <string name="adv_battery_fix">배터리 설정</string>
     <string name="adv_blocks_triggered">차단 건수: %1$d회</string>
     <string name="action_reset">초기화</string>
-    <string name="adv_banking_tip">금융 앱 팁: 빠른 설정에 \"Stundenblume\" 타일을 추가하면 한 번에 완전 중지할 수 있습니다. (좀 크긴 함) </string>
+    <string name="adv_banking_tip">금융 앱 팁: 바로가기에 \"Stundenblume\" 타일을 추가하면 한 번에 완전 중지할 수 있습니다. (좀 크긴 함) </string>
     <string name="footer_version">v%1$s</string>
 
     <!-- Help Sheet -->
