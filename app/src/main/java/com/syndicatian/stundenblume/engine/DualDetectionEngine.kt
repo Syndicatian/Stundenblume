@@ -6,10 +6,11 @@ import com.syndicatian.stundenblume.data.StundenblumeSettings
 
 /**
  * Modular Detection Engine:
- * 0. Schedule Gate: checks [TimerPolicy.isScheduleActive] before doing any node work.
+ * 0. Soft-Pause & Schedule Gate: exits immediately before doing any node work.
  * 1. Full-App Hidden Rules: e.g. Tinder (`com.tinder`) → [BlockAction.HOME].
  * 2. Native App Detector: hybrid view-ID + fallback signature matching for YouTube & Instagram.
- * 3. Browser URL Detector: reads only the browser's address bar node via view ID.
+ * 3. Hardened Browser Detector: inspects URL bar text/contentDescription AND falls back to
+ *    WebView signature matching when the address bar auto-hides on scroll.
  */
 class DualDetectionEngine(
     private val monotonicClockMs: () -> Long,
@@ -23,11 +24,12 @@ class DualDetectionEngine(
         rootNode: AccessibilityNodeInfo?,
         settings: StundenblumeSettings
     ): DetectionResult {
+        if (settings.isSoftPaused) return DetectionResult(false)
         if (!TimerPolicy.isScheduleActive(settings, wallClockMs())) {
             return DetectionResult(false)
         }
 
-        // Hidden full-app rule: Tinder (fires immediately without needing deep node traversal)
+        // Hidden full-app rule: Tinder
         if (packageName == DetectionRules.TINDER_PACKAGE) {
             return if (settings.hiddenFeaturesUnlocked && settings.blockTinder) {
                 DetectionResult(
@@ -56,8 +58,11 @@ class DualDetectionEngine(
 
             DetectionRules.browserRules.containsKey(packageName) -> {
                 if (!settings.blockBrowsers) return DetectionResult(false)
+                if (!settings.blockYoutubeShorts && !settings.blockInstagramReels) {
+                    return DetectionResult(false)
+                }
                 val rule = DetectionRules.browserRules.getValue(packageName)
-                detectBrowser(rootNode, rule, settings.allowDmSingleClips)
+                detectBrowser(rootNode, rule, settings)
             }
 
             else -> DetectionResult(false)
@@ -129,27 +134,69 @@ class DualDetectionEngine(
     private fun detectBrowser(
         rootNode: AccessibilityNodeInfo,
         rule: DetectionRules.BrowserRule,
-        allowSingleSharedClips: Boolean
+        settings: StundenblumeSettings
     ): DetectionResult {
+        var urlBarFocused = false
+
+        // 1. Primary: Inspect URL bar text AND contentDescription
         for (urlBarId in rule.urlBarViewIds) {
             val nodes = safeFindByViewId(rootNode, urlBarId)
             try {
                 for (node in nodes) {
-                    if (node.isFocused) continue
-                    val urlText = node.text?.toString()
-                    if (UrlMatcher.isBlockedUrl(urlText, allowSingleSharedClips)) {
-                        return DetectionResult(
-                            shouldBlock = true,
-                            action = BlockAction.BACK,
-                            source = DetectionSource.BROWSER_URL,
-                            reason = "url:${rule.displayName}"
-                        )
+                    if (node.isFocused) {
+                        urlBarFocused = true
+                        continue
+                    }
+                    val candidates = listOfNotNull(
+                        node.text?.toString(),
+                        node.contentDescription?.toString()
+                    )
+                    for (candidate in candidates) {
+                        if (UrlMatcher.isBlockedUrl(
+                                rawUrlText = candidate,
+                                allowSingleSharedClips = settings.allowDmSingleClips,
+                                blockYoutubeShorts = settings.blockYoutubeShorts,
+                                blockInstagramReels = settings.blockInstagramReels
+                            )
+                        ) {
+                            return DetectionResult(
+                                shouldBlock = true,
+                                action = BlockAction.BACK,
+                                source = DetectionSource.BROWSER_URL,
+                                reason = "url:${rule.displayName}"
+                            )
+                        }
                     }
                 }
             } finally {
                 recycleNodes(nodes)
             }
         }
+
+        // Don't fire WebView fallback while the user is actively typing in the address bar.
+        if (urlBarFocused) return DetectionResult(false)
+
+        // 2. Fallback: Scan WebView nodes when the browser auto-hides or truncates the URL bar.
+        val webSignatures = buildList {
+            if (settings.blockYoutubeShorts) {
+                addAll(DetectionRules.youtubeRule.fallbackSignatures)
+            }
+            if (settings.blockInstagramReels) {
+                addAll(DetectionRules.instagramRule.fallbackSignatures)
+            }
+        }
+        if (webSignatures.isNotEmpty()) {
+            val matched = findMatchingFallbackSignature(rootNode, webSignatures)
+            if (matched != null) {
+                return DetectionResult(
+                    shouldBlock = true,
+                    action = BlockAction.BACK,
+                    source = DetectionSource.BROWSER_URL,
+                    reason = "webFallback:${rule.displayName}:$matched"
+                )
+            }
+        }
+
         return DetectionResult(false)
     }
 
