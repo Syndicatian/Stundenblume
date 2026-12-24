@@ -1,13 +1,16 @@
+# Build & IDE
 *.iml
-.gradle
-/local.properties
-/.idea/
-.DS_Store
-/build
-/app/build
-/captures
-.externalNativeBuild
-.cxx
+.gradle/
+.idea/
+build/
+app/build/
+local.properties
+
+# Release signing secrets (NEVER commit)
 keystore.properties
 *.jks
 *.keystore
+
+# Context dumps
+stundenblume_context.txt
+*context*.txt
