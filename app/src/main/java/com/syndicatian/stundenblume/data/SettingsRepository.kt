@@ -23,6 +23,8 @@ data class StundenblumeSettings(
     val scheduleMode: BlockScheduleMode = BlockScheduleMode.ALWAYS,
     val blockUntilEpochMs: Long? = null,
     val customTimerMinutes: Int = DEFAULT_CUSTOM_TIMER_MINUTES,
+    val isSoftPaused: Boolean = false,
+    val languageTag: String = "",
     val hiddenFeaturesUnlocked: Boolean = false,
     val blockTinder: Boolean = false,
     val totalBlockedCount: Int = 0
@@ -73,6 +75,8 @@ class SettingsRepository private constructor(context: Context) {
                 KEY_CUSTOM_TIMER_MIN,
                 StundenblumeSettings.DEFAULT_CUSTOM_TIMER_MINUTES
             ).coerceIn(StundenblumeSettings.MIN_TIMER_MINUTES, StundenblumeSettings.MAX_TIMER_MINUTES),
+            isSoftPaused = prefs.getBoolean(KEY_SOFT_PAUSED, false),
+            languageTag = prefs.getString(KEY_LANGUAGE_TAG, "") ?: "",
             hiddenFeaturesUnlocked = prefs.getBoolean(KEY_HIDDEN_UNLOCKED, false),
             blockTinder = prefs.getBoolean(KEY_BLOCK_TINDER, false),
             totalBlockedCount = prefs.getInt(KEY_BLOCKED_COUNT, 0)
@@ -108,14 +112,26 @@ class SettingsRepository private constructor(context: Context) {
         _settings.value = _settings.value.copy(debounceCooldownMs = clamped)
     }
 
+    fun setSoftPaused(paused: Boolean) {
+        prefs.edit().putBoolean(KEY_SOFT_PAUSED, paused).apply()
+        _settings.value = _settings.value.copy(isSoftPaused = paused)
+    }
+
+    fun setLanguageTag(tag: String) {
+        prefs.edit().putString(KEY_LANGUAGE_TAG, tag).apply()
+        _settings.value = _settings.value.copy(languageTag = tag)
+    }
+
     fun setAlwaysOnSchedule() {
         prefs.edit()
             .putString(KEY_SCHEDULE_MODE, BlockScheduleMode.ALWAYS.name)
             .remove(KEY_BLOCK_UNTIL_MS)
+            .putBoolean(KEY_SOFT_PAUSED, false)
             .apply()
         _settings.value = _settings.value.copy(
             scheduleMode = BlockScheduleMode.ALWAYS,
-            blockUntilEpochMs = null
+            blockUntilEpochMs = null,
+            isSoftPaused = false
         )
     }
 
@@ -129,11 +145,13 @@ class SettingsRepository private constructor(context: Context) {
             .putString(KEY_SCHEDULE_MODE, BlockScheduleMode.TIMED.name)
             .putLong(KEY_BLOCK_UNTIL_MS, until)
             .putInt(KEY_CUSTOM_TIMER_MIN, clampedMin)
+            .putBoolean(KEY_SOFT_PAUSED, false)
             .apply()
         _settings.value = _settings.value.copy(
             scheduleMode = BlockScheduleMode.TIMED,
             blockUntilEpochMs = until,
-            customTimerMinutes = clampedMin
+            customTimerMinutes = clampedMin,
+            isSoftPaused = false
         )
     }
 
@@ -188,6 +206,8 @@ class SettingsRepository private constructor(context: Context) {
         private const val KEY_SCHEDULE_MODE = "schedule_mode"
         private const val KEY_BLOCK_UNTIL_MS = "block_until_epoch_ms"
         private const val KEY_CUSTOM_TIMER_MIN = "custom_timer_minutes"
+        private const val KEY_SOFT_PAUSED = "is_soft_paused"
+        private const val KEY_LANGUAGE_TAG = "language_tag"
         private const val KEY_HIDDEN_UNLOCKED = "hidden_features_unlocked"
         private const val KEY_BLOCK_TINDER = "block_tinder"
         private const val KEY_BLOCKED_COUNT = "total_blocked_count"
