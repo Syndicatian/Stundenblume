@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stundenblume</string>
+
+    <!-- Accessibility & Tile -->
+    <string name="accessibility_service_summary">YouTube 쇼츠, Instagram 릴스 및 브라우저 숏폼 피드를 차단합니다 (오프라인).</string>
+    <string name="accessibility_service_description">Stundenblume은 지정된 앱에서만 숏폼 피드를 감지해 차단합니다. 인터넷 권한이 없으며 금융, 메시지 등 다른 앱의 화면은 절대 읽지 않습니다.</string>
+    <string name="tile_label">Stundenblume</string>
+    <string name="tile_subtitle_active">활성화됨 · 눌러서 일시중지</string>
+    <string name="tile_subtitle_paused">일시중지됨 · 눌러서 켜기</string>
+    <string name="toast_paused_for_banking">Stundenblume이 일시중지되었습니다. 금융 앱 사용 후 타일을 다시 눌러 켜세요.</string>
+
+    <!-- Hero Status -->
+    <string name="status_protected">차단 활성화됨</string>
+    <string name="status_closing">종료 임박</string>
+    <string name="status_soft_paused">일시중지됨</string>
+    <string name="status_service_off">서비스 꺼짐</string>
+
+    <string name="subtitle_protected">시간이 보호되고 있습니다</string>
+    <string name="subtitle_soft_paused">일시중지 상태</string>
+    <string name="subtitle_service_off">시작하려면 접근성을 켜세요</string>
+    <string name="subtitle_no_targets">차단 대상이 모두 꺼져 있습니다</string>
+    <string name="subtitle_timer_ended">타이머가 종료되었습니다</string>
+
+    <string name="action_pause">일시중지</string>
+    <string name="action_resume">다시 시작</string>
+    <string name="action_enable_service">서비스 켜기</string>
+    <string name="action_end_timer">종료</string>
+
+    <!-- Battery Warning -->
+    <string name="battery_restricted_banner">배터리 사용 제한됨</string>
+    <string name="action_fix">해결</string>
+
+    <!-- Targets -->
+    <string name="target_shorts">쇼츠</string>
+    <string name="target_reels">릴스</string>
+    <string name="target_tinder">Tinder</string>
+    <string name="action_hide">숨기기</string>
+    <string name="toast_hidden_unlocked">김남우 모듈이 잠금 해제되었습니다</string>
+    <string name="toast_hidden_concealed">김남우 모듈이 숨겨졌습니다</string>
+
+    <!-- Timer -->
+    <string name="timer_always">항상</string>
+    <string name="timer_custom">직접 설정</string>
+    <string name="timer_duration">차단 시간</string>
+    <string name="timer_start_format">%1$s 시작</string>
+
+    <!-- Advanced Settings -->
+    <string name="advanced_settings_title">고급 설정</string>
+    <string name="adv_browsers_title">모바일 브라우저</string>
+    <string name="adv_browsers_subtitle">브라우저에서도 차단 연동</string>
+    <string name="adv_dm_title">DM으로 온 릴스 허용</string>
+    <string name="adv_dm_subtitle">릴스 링크에 30초 유예</string>
+    <string name="adv_cooldown_title">뒤로가기 쿨타임</string>
+    <string name="adv_cooldown_ms">%1$d ms</string>
+    <string name="adv_language_title">언어</string>
+    <string name="adv_language_system">시스템 기본값</string>
+    <string name="adv_hard_pause">완전 중지 (금융 앱 접속시)</string>
+    <string name="adv_accessibility">접근성</string>
+    <string name="adv_battery_ok">배터리 정상</string>
+    <string name="adv_battery_fix">배터리 설정</string>
+    <string name="adv_blocks_triggered">차단 건수: %1$d회</string>
+    <string name="action_reset">초기화</string>
+    <string name="adv_banking_tip">금융 앱 팁: 빠른 설정에 \"Stundenblume\" 타일을 추가하면 한 번에 완전 중지할 수 있습니다. (좀 크긴 함) </string>
+    <string name="footer_version">v%1$s</string>
+
+    <!-- Help Sheet -->
+    <string name="help_title">설정 및 도움말</string>
+    <string name="help_close">완료</string>
+    <string name="help_step_1_title">1. 제한된 설정 허용 (Android 13 이상)</string>
+    <string name="help_step_1_body">Google Play 외부에서 설치한 경우, 설정 &gt; 애플리케이션 &gt; Stundenblume &gt; 오른쪽 상단 점 3개 &gt; 제한된 설정 허용을 누르세요.</string>
+    <string name="help_step_2_title">2. 접근성 서비스 켜기</string>
+    <string name="help_step_2_body">서비스 켜기를 누른 뒤 설치된 앱(또는 다운로드한 앱)에서 Stundenblume을 선택해 사용으로 전환하세요.</string>
+    <string name="help_step_3_title">3. 배터리 제한 없음으로 설정</string>
+    <string name="help_step_3_body">백그라운드에서 차단이 종료되지 않도록 배터리 경고 배너(또는 고급 설정)에서 해결을 눌러 제한 없음으로 설정하세요.</string>
+    <string name="help_step_4_title">4. 금융 앱 및 빠른 일시중지</string>
+    <string name="help_step_4_body">평소에는 홈 화면의 일시중지를 사용하세요. 보안이 엄격한 금융 앱을 쓸 때는 빠른 설정 타일이나 고급 설정의 완전 중지로 서비스를 완전히 끌 수 있습니다.</string>
+    <string name="help_step_5_title">5. 문제 해결 및 개인정보</string>
+    <string name="help_step_5_body">재부팅 후 차단이 멈추면 접근성 설정에서 Stundenblume을 껐다가 다시 켜세요. Stundenblume은 인터넷 권한이 없으며 어떠한 데이터도 수집하거나 전송하지 않습니다.</string>
+</resources>
