@@ -3,11 +3,11 @@
     <string name="app_name">Stundenblume</string>
 
     <!-- Accessibility & Tile -->
-    <string name="accessibility_service_summary">Blocks YouTube Shorts, Instagram Reels, and browser short-form feeds (100% offline).</string>
+    <string name="accessibility_service_summary">Blocks YouTube Shorts, Instagram Reels, and browser short-form feeds (offline).</string>
     <string name="accessibility_service_description">Stundenblume only inspects whitelisted apps to block short-form feeds and distraction loops. It has zero network permissions and never reads banking, messaging, or other apps.</string>
     <string name="tile_label">Stundenblume</string>
-    <string name="tile_subtitle_active">Active — Tap to pause</string>
-    <string name="tile_subtitle_paused">Paused — Tap to enable</string>
+    <string name="tile_subtitle_active">Active · Tap to pause</string>
+    <string name="tile_subtitle_paused">Paused · Tap to enable</string>
     <string name="toast_paused_for_banking">Stundenblume paused. Tap the tile again after banking to re-enable.</string>
 
     <!-- Hero Status -->
@@ -50,11 +50,11 @@
     <string name="adv_browsers_title">Mobile Browsers</string>
     <string name="adv_browsers_subtitle">Syncs with Shorts &amp; Reels toggles across 7 browsers</string>
     <string name="adv_dm_title">Allow DM clips</string>
-    <string name="adv_dm_subtitle">30s grace for Instagram DMs &amp; single /reel/ links</string>
+    <string name="adv_dm_subtitle">30s grace for Instagram DMs and single reels</string>
     <string name="adv_cooldown_title">Action Cooldown</string>
     <string name="adv_cooldown_ms">%1$d ms</string>
     <string name="adv_language_title">Language</string>
-    <string name="adv_language_system">System Default (More coming soon)</string>
+    <string name="adv_language_system">System Default</string>
     <string name="adv_hard_pause">Hard Pause (Banking)</string>
     <string name="adv_accessibility">Accessibility</string>
     <string name="adv_battery_ok">Battery OK</string>
@@ -62,13 +62,13 @@
     <string name="adv_blocks_triggered">Blocks triggered: %1$d</string>
     <string name="action_reset">Reset</string>
     <string name="adv_banking_tip">Banking tip: Add the \"Stundenblume\" tile to Quick Settings for one-tap hard pause.</string>
-    <string name="footer_version">v%1$s · 100%% Offline · No Data Collected</string>
+    <string name="footer_version">v%1$s</string>
 
     <!-- Help Sheet -->
     <string name="help_title">Setup &amp; Help</string>
     <string name="help_close">Done</string>
     <string name="help_step_1_title">1. Unlock Restricted Settings (Android 13+)</string>
-    <string name="help_step_1_body">If installed outside Google Play, open Android Settings → Apps → Stundenblume → tap the 3 dots (⋮) in the top-right → Allow restricted settings.</string>
+    <string name="help_step_1_body">If installed outside Google Play, open Android Settings > Apps > Stundenblume > tap the 3 dots in the top-right > Allow restricted settings.</string>
     <string name="help_step_2_title">2. Enable Accessibility Service</string>
     <string name="help_step_2_body">Tap Enable Service, open Downloaded / Installed apps, select Stundenblume, and toggle it On.</string>
     <string name="help_step_3_title">3. Set Battery to Unrestricted</string>
