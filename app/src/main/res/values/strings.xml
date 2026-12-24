@@ -62,7 +62,7 @@
     <string name="adv_blocks_triggered">Blocks triggered: %1$d</string>
     <string name="action_reset">Reset</string>
     <string name="adv_banking_tip">Banking tip: Add the \"Stundenblume\" tile to Quick Settings for one-tap hard pause.</string>
-    <string name="footer_version">v%1$s · 100% Offline · No Data Collected</string>
+    <string name="footer_version">v%1$s · 100%% Offline · No Data Collected</string>
 
     <!-- Help Sheet -->
     <string name="help_title">Setup &amp; Help</string>
