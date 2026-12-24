@@ -1,10 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Stundenblume</string>
+
+    <!-- Accessibility & Tile -->
     <string name="accessibility_service_summary">Blocks YouTube Shorts, Instagram Reels, and browser short-form feeds (100% offline).</string>
     <string name="accessibility_service_description">Stundenblume only inspects whitelisted apps to block short-form feeds and distraction loops. It has zero network permissions and never reads banking, messaging, or other apps.</string>
     <string name="tile_label">Stundenblume</string>
-    <string name="tile_subtitle_active">Active • Tap to pause</string>
-    <string name="tile_subtitle_paused">Paused • Tap to enable</string>
+    <string name="tile_subtitle_active">Active — Tap to pause</string>
+    <string name="tile_subtitle_paused">Paused — Tap to enable</string>
     <string name="toast_paused_for_banking">Stundenblume paused. Tap the tile again after banking to re-enable.</string>
+
+    <!-- Hero Status -->
+    <string name="status_protected">TIME PROTECTED</string>
+    <string name="status_closing">CLOSING SOON</string>
+    <string name="status_soft_paused">TIME UNWATCHED</string>
+    <string name="status_service_off">SERVICE OFF</string>
+
+    <string name="subtitle_protected">Your hours are safe</string>
+    <string name="subtitle_soft_paused">Soft-paused</string>
+    <string name="subtitle_service_off">Enable Accessibility to start</string>
+    <string name="subtitle_no_targets">All targets are off</string>
+    <string name="subtitle_timer_ended">Timer finished</string>
+
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_enable_service">Enable Service</string>
+    <string name="action_end_timer">End</string>
+
+    <!-- Battery Warning -->
+    <string name="battery_restricted_banner">Battery restricted</string>
+    <string name="action_fix">Fix</string>
+
+    <!-- Targets -->
+    <string name="target_shorts">Shorts</string>
+    <string name="target_reels">Reels</string>
+    <string name="target_tinder">Tinder</string>
+    <string name="action_hide">Hide</string>
+    <string name="toast_hidden_unlocked">Hidden module unlocked</string>
+    <string name="toast_hidden_concealed">Hidden module concealed</string>
+
+    <!-- Timer -->
+    <string name="timer_always">Always</string>
+    <string name="timer_custom">Custom</string>
+    <string name="timer_duration">Duration</string>
+    <string name="timer_start_format">Start %1$s</string>
+
+    <!-- Advanced Settings -->
+    <string name="advanced_settings_title">Advanced Settings</string>
+    <string name="adv_browsers_title">Mobile Browsers</string>
+    <string name="adv_browsers_subtitle">Syncs with Shorts &amp; Reels toggles across 7 browsers</string>
+    <string name="adv_dm_title">Allow DM clips</string>
+    <string name="adv_dm_subtitle">30s grace for Instagram DMs &amp; single /reel/ links</string>
+    <string name="adv_cooldown_title">Action Cooldown</string>
+    <string name="adv_cooldown_ms">%1$d ms</string>
+    <string name="adv_language_title">Language</string>
+    <string name="adv_language_system">System Default (More coming soon)</string>
+    <string name="adv_hard_pause">Hard Pause (Banking)</string>
+    <string name="adv_accessibility">Accessibility</string>
+    <string name="adv_battery_ok">Battery OK</string>
+    <string name="adv_battery_fix">Fix Battery</string>
+    <string name="adv_blocks_triggered">Blocks triggered: %1$d</string>
+    <string name="action_reset">Reset</string>
+    <string name="adv_banking_tip">Banking tip: Add the \"Stundenblume\" tile to Quick Settings for one-tap hard pause.</string>
+    <string name="footer_version">v%1$s · 100% Offline · No Data Collected</string>
+
+    <!-- Help Sheet -->
+    <string name="help_title">Setup &amp; Help</string>
+    <string name="help_close">Done</string>
+    <string name="help_step_1_title">1. Unlock Restricted Settings (Android 13+)</string>
+    <string name="help_step_1_body">If installed outside Google Play, open Android Settings → Apps → Stundenblume → tap the 3 dots (⋮) in the top-right → Allow restricted settings.</string>
+    <string name="help_step_2_title">2. Enable Accessibility Service</string>
+    <string name="help_step_2_body">Tap Enable Service, open Downloaded / Installed apps, select Stundenblume, and toggle it On.</string>
+    <string name="help_step_3_title">3. Set Battery to Unrestricted</string>
+    <string name="help_step_3_body">Tap Fix on the battery banner (or in Advanced Settings) so Samsung, Xiaomi, or OnePlus does not kill the blocker in the background.</string>
+    <string name="help_step_4_title">4. Banking &amp; Quick Pause</string>
+    <string name="help_step_4_body">Use Pause on the home screen for instant soft-pause. For strict banking apps, add the Stundenblume Quick Settings tile (or use Hard Pause in Advanced Settings) to fully disconnect the service.</string>
+    <string name="help_step_5_title">5. Troubleshooting &amp; Privacy</string>
+    <string name="help_step_5_body">If blocking stops after a phone reboot, toggle Stundenblume off and back on in Accessibility Settings. Stundenblume has zero internet permissions and never collects or transmits any data.</string>
 </resources>
