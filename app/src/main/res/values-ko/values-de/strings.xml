@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Stundenblume</string>
+
+    <!-- Accessibility & Tile -->
+    <string name="accessibility_service_summary">Blockiert YouTube Shorts, Instagram Reels und Kurzvideo-Feeds im Browser (offline).</string>
+    <string name="accessibility_service_description">Stundenblume prüft nur freigegebene Apps, um Kurzvideo-Feeds zu blockieren. Die App hat keine Internetberechtigung und liest niemals Banking-, Messenger- oder andere Apps aus.</string>
+    <string name="tile_label">Stundenblume</string>
+    <string name="tile_subtitle_active">Aktiv · Tippen zum Pausieren</string>
+    <string name="tile_subtitle_paused">Pausiert · Tippen zum Aktivieren</string>
+    <string name="toast_paused_for_banking">Stundenblume pausiert. Nach dem Banking erneut tippen, um den Schutz zu aktivieren.</string>
+
+    <!-- Hero Status -->
+    <string name="status_protected">ZEIT GESCHÜTZT</string>
+    <string name="status_closing">ENDET BALD</string>
+    <string name="status_soft_paused">UNBEWACHT</string>
+    <string name="status_service_off">DIENST AUS</string>
+
+    <string name="subtitle_protected">Deine Stunden sind sicher</string>
+    <string name="subtitle_soft_paused">Vorübergehend pausiert</string>
+    <string name="subtitle_service_off">Bedienungshilfen zum Starten aktivieren</string>
+    <string name="subtitle_no_targets">Alle Ziele sind deaktiviert</string>
+    <string name="subtitle_timer_ended">Timer abgelaufen</string>
+
+    <string name="action_pause">Pausieren</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="action_enable_service">Dienst aktivieren</string>
+    <string name="action_end_timer">Beenden</string>
+
+    <!-- Battery Warning -->
+    <string name="battery_restricted_banner">Akku eingeschränkt</string>
+    <string name="action_fix">Beheben</string>
+
+    <!-- Targets -->
+    <string name="target_shorts">Shorts</string>
+    <string name="target_reels">Reels</string>
+    <string name="target_tinder">Tinder</string>
+    <string name="action_hide">Ausblenden</string>
+    <string name="toast_hidden_unlocked">Verstecktes Modul freigeschaltet</string>
+    <string name="toast_hidden_concealed">Verstecktes Modul ausgeblendet</string>
+
+    <!-- Timer -->
+    <string name="timer_always">Immer</string>
+    <string name="timer_custom">Eigene</string>
+    <string name="timer_duration">Dauer</string>
+    <string name="timer_start_format">%1$s starten</string>
+
+    <!-- Advanced Settings -->
+    <string name="advanced_settings_title">Erweiterte Einstellungen</string>
+    <string name="adv_browsers_title">Mobile Browser</string>
+    <string name="adv_browsers_subtitle">Folgt den Shorts- &amp; Reels-Schaltern in 7 Browsern</string>
+    <string name="adv_dm_title">Einzelne DM-Clips erlauben</string>
+    <string name="adv_dm_subtitle">30 s Kulanz für Instagram-DMs und einzelne Reels</string>
+    <string name="adv_cooldown_title">Aktions-Abklingzeit</string>
+    <string name="adv_cooldown_ms">%1$d ms</string>
+    <string name="adv_language_title">Sprache</string>
+    <string name="adv_language_system">Systemstandard</string>
+    <string name="adv_hard_pause">Komplett stoppen (Banking)</string>
+    <string name="adv_accessibility">Bedienungshilfen</string>
+    <string name="adv_battery_ok">Akku OK</string>
+    <string name="adv_battery_fix">Akku anpassen</string>
+    <string name="adv_blocks_triggered">Ausgelöste Blockierungen: %1$d</string>
+    <string name="action_reset">Zurücksetzen</string>
+    <string name="adv_banking_tip">Banking-Tipp: Füge die Kachel \"Stundenblume\" zu den Schnelleinstellungen hinzu, um den Dienst mit einem Tipp zu stoppen.</string>
+    <string name="footer_version">v%1$s</string>
+
+    <!-- Help Sheet -->
+    <string name="help_title">Einrichtung &amp; Hilfe</string>
+    <string name="help_close">Fertig</string>
+    <string name="help_step_1_title">1. Eingeschränkte Einstellungen zulassen (Android 13+)</string>
+    <string name="help_step_1_body">Bei Installation außerhalb von Google Play: Einstellungen &gt; Apps &gt; Stundenblume &gt; Drei-Punkte-Menü oben rechts &gt; Eingeschränkte Einstellungen zulassen.</string>
+    <string name="help_step_2_title">2. Bedienungshilfe aktivieren</string>
+    <string name="help_step_2_body">Tippe auf Dienst aktivieren, öffne Installierte Apps, wähle Stundenblume und schalte den Dienst ein.</string>
+    <string name="help_step_3_title">3. Akku auf Uneingeschränkt stellen</string>
+    <string name="help_step_3_body">Tippe im Akku-Banner (oder in den erweiterten Einstellungen) auf Beheben, damit Samsung, Xiaomi oder OnePlus den Dienst im Hintergrund nicht beendet.</string>
+    <string name="help_step_4_title">4. Banking &amp; Schnellpause</string>
+    <string name="help_step_4_body">Nutze Pausieren auf dem Startbildschirm für eine kurze Pause. Für strenge Banking-Apps füge die Stundenblume-Kachel zu den Schnelleinstellungen hinzu oder nutze Komplett stoppen.</string>
+    <string name="help_step_5_title">5. Fehlerbehebung &amp; Datenschutz</string>
+    <string name="help_step_5_body">Falls das Blockieren nach einem Neustart stoppt, schalte Stundenblume in den Bedienungshilfen kurz aus und wieder ein. Stundenblume hat keine Internetberechtigung und sammelt keine Daten.</string>
+</resources>
