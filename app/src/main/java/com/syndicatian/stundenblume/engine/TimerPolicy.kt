@@ -10,12 +10,12 @@ import com.syndicatian.stundenblume.data.StundenblumeSettings
 object TimerPolicy {
 
     /**
-     * Returns true if at least one blocking target (visible or unlocked hidden) is enabled.
+     * Returns true if at least one blocking target (Shorts, Reels, or unlocked Tinder) is enabled.
+     * Mobile Browsers mirrors the Shorts/Reels toggles rather than acting as an independent target.
      */
     fun hasAnyTargetEnabled(settings: StundenblumeSettings): Boolean =
         settings.blockYoutubeShorts ||
             settings.blockInstagramReels ||
-            settings.blockBrowsers ||
             (settings.hiddenFeaturesUnlocked && settings.blockTinder)
 
     /**
@@ -45,7 +45,7 @@ object TimerPolicy {
     }
 
     /**
-     * True when nothing is actively being blocked — which switches the app icon to the Cigar.
+     * True when nothing is actively being blocked — which switches the app icon & hero to the Cigar.
      */
     fun isNothingBlocked(
         settings: StundenblumeSettings,
@@ -53,6 +53,7 @@ object TimerPolicy {
         nowEpochMs: Long
     ): Boolean {
         if (!isServiceActive) return true
+        if (settings.isSoftPaused) return true
         if (!hasAnyTargetEnabled(settings)) return true
         if (!isScheduleActive(settings, nowEpochMs)) return true
         return false
