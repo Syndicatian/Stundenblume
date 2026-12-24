@@ -7,7 +7,9 @@ object UrlMatcher {
 
     fun isBlockedUrl(
         rawUrlText: String?,
-        allowSingleSharedClips: Boolean = false
+        allowSingleSharedClips: Boolean = false,
+        blockYoutubeShorts: Boolean = true,
+        blockInstagramReels: Boolean = true
     ): Boolean {
         if (rawUrlText.isNullOrBlank()) return false
 
@@ -19,13 +21,13 @@ object UrlMatcher {
             .removePrefix("www.")
             .removePrefix("m.")
 
-        if (matchesPathPrefix(normalized, "youtube.com/shorts")) {
+        if (blockYoutubeShorts && matchesPathPrefix(normalized, "youtube.com/shorts")) {
             return true
         }
-        if (matchesPathPrefix(normalized, "instagram.com/reels")) {
+        if (blockInstagramReels && matchesPathPrefix(normalized, "instagram.com/reels")) {
             return true
         }
-        if (!allowSingleSharedClips && matchesPathPrefix(normalized, "instagram.com/reel")) {
+        if (blockInstagramReels && !allowSingleSharedClips && matchesPathPrefix(normalized, "instagram.com/reel")) {
             return true
         }
         return false
